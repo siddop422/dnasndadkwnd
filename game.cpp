@@ -34,7 +34,7 @@ static uint32_t g_rng = 0x12345678;
 static inline float rnd01(){ g_rng = g_rng*1664525u + 1013904223u; return (g_rng>>8)*(1.0f/16777216.0f); }
 static inline float rnd(float a, float b){ return a + (b-a)*rnd01(); }
 static inline int hash2(int x, int y, int s){
-    uint32_t h = (uint32_t)(x*374761393 + y*668265263 + s*974711);
+    uint32_t h = (uint32_t)x*374761393u + (uint32_t)y*668265263u + (uint32_t)s*974711u;
     h = (h^(h>>13))*1274126177u; return (int)((h^(h>>16))&255);
 }
 static inline uint32_t rgb(int r,int g,int b){ return 0xFF000000u|(clampi(r,0,255)<<16)|(clampi(g,0,255)<<8)|clampi(b,0,255); }
