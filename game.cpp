@@ -258,7 +258,7 @@ static void genSprites(){
 enum { SND_SHOTGUN,SND_PUMP,SND_EMPTY,SND_GSIGHT,SND_ISIGHT,SND_BSIGHT,SND_GFIRE,SND_FIREBALL,SND_EXPLODE,
        SND_BITE,SND_PAIN,SND_EPAIN,SND_EDEATH,SND_PDEATH,SND_PICKUP,SND_KEY,SND_DOOR,SND_EXIT,SND_HEART, NSND };
 static std::vector<float> snd[NSND], music;
-static struct Active { int id; size_t pos; float vol; };
+struct Active { int id; size_t pos; float vol; };
 static std::vector<Active> active;
 static size_t musicPos=0; static bool muted=false; static SDL_AudioDeviceID adev=0;
 static std::vector<float> synth(float dur,std::function<float(float)> f){
@@ -336,7 +336,7 @@ static const char* L3[24]={
 "###D#######B#######D####","#......#.......#.......#","#..g...#...i...B...g...#","#......#.......#.......#",
 "#..h...#...a...#...u...#","#......#.......#.......#","MMMMMMMMMMMRMMMMMMMMMMMM","#......................#",
 "#..i.....g.....b....i..#","#......SS.....SS.......#","#..v...SS..h..SS....a..#","##########X#############"};
-static const char* LEVELS[3]={ (const char*)L1,(const char*)L2,(const char*)L3 };
+static const char* const* LEVELS[3]={L1,L2,L3};
 static const char* LNAMES[3]={"HANGAR","REFINERY","INFERNO"};
 
 // ---------------------------------------------------------------- game state
