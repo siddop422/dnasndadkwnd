@@ -1,3 +1,4 @@
+// Windows x64 builds are produced by .github/workflows/build-windows.yml
 // ============================================================================
 //  DOOMLIKE — a single-file DOOM-style raycaster in C++ (SDL2)
 //
