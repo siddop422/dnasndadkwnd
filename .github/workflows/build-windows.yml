@@ -1,0 +1,70 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "game.cpp"
+      - ".github/workflows/build-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up MinGW and SDL2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-SDL2
+            zip
+
+      - name: Compile game
+        shell: msys2 {0}
+        run: |
+          mkdir -p dist
+          g++ game.cpp -O2 -std=c++17 -DNDEBUG -static-libgcc -static-libstdc++ \
+            -o dist/DOOMLIKE.exe -lmingw32 -lSDL2main -lSDL2
+
+          cp /mingw64/bin/SDL2.dll dist/
+
+          # Bundle non-system DLL dependencies (including SDL2's dependencies).
+          for pass in 1 2 3; do
+            for bin in dist/*; do
+              if file "$bin" | grep -q "PE32"; then
+                ldd "$bin" 2>/dev/null | awk '/=>/ && $3 ~ /^\\// {print $3}' |
+                  while read -r dep; do
+                    [ -f "$dep" ] && cp -n "$dep" dist/ 2>/dev/null || true
+                  done
+              fi
+            done
+          done
+
+          cp game.cpp dist/source-game.cpp
+          printf "DOOMLIKE Windows x64 build\nBuilt from siddop422/dnasndadkwnd main branch.\n" > dist/README.txt
+          cd dist
+          zip -9 -r ../DOOMLIKE-Windows-x64.zip .
+          cd ..
+
+      - name: Upload Windows executable and runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: DOOMLIKE-Windows-x64
+          path: |
+            dist/DOOMLIKE.exe
+            dist/SDL2.dll
+            dist/*.dll
+            dist/README.txt
+            DOOMLIKE-Windows-x64.zip
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
