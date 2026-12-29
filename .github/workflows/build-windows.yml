@@ -32,7 +32,7 @@ jobs:
         shell: msys2 {0}
         run: |
           mkdir -p dist
-          g++ game.cpp -O2 -std=c++17 -DNDEBUG -static-libgcc -static-libstdc++ \
+          g++ game.cpp -I/mingw64/include/SDL2 -O2 -std=c++17 -DNDEBUG -static-libgcc -static-libstdc++ \
             -o dist/DOOMLIKE.exe -lmingw32 -lSDL2main -lSDL2
 
           cp /mingw64/bin/SDL2.dll dist/
