@@ -41,10 +41,10 @@ jobs:
           for pass in 1 2 3; do
             for bin in dist/*; do
               if file "$bin" | grep -q "PE32"; then
-              ldd "$bin" 2>/dev/null | grep -oE '/mingw64/bin/[^ ]+\.dll' |
-                  while read -r dep; do
-                    [ -f "$dep" ] && cp -n "$dep" dist/ 2>/dev/null || true
-                  done
+              objdump -p "$bin" 2>/dev/null | grep 'DLL Name:' | sed 's/.*DLL Name: //' |
+                while read -r dep; do
+                  [ -f "/mingw64/bin/$dep" ] && cp -n "/mingw64/bin/$dep" dist/ 2>/dev/null || true
+                done
               fi
             done
           done
